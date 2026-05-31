@@ -42,6 +42,15 @@ class SoundEffects {
             case 'ding':
                 this.playDing();
                 break;
+            case 'sheep':
+                this.playSheep();
+                break;
+            case 'cat':
+                this.playCat();
+                break;
+            case 'dog':
+                this.playDog();
+                break;
             default:
                 this.playBeep();
         }
@@ -207,6 +216,136 @@ class SoundEffects {
             }, 100);
 
             console.log('🔔 Ding-Dong!');
+        } catch (error) {
+            console.error('播放失败:', error);
+        }
+    }
+
+    // 5. 羊叫声
+    playSheep() {
+        try {
+            const ctx = this.initAudio();
+            const now = ctx.currentTime;
+
+            // 羊叫："咩~"，长音，频率较低，带颤音
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            oscillator.type = 'triangle'; // 三角波，比较柔和
+
+            // 频率变化：300Hz → 350Hz → 280Hz（模拟咩~的拖尾）
+            oscillator.frequency.setValueAtTime(300, now);
+            oscillator.frequency.linearRampToValueAtTime(350, now + 0.1);
+            oscillator.frequency.linearRampToValueAtTime(280, now + 0.4);
+
+            // 音量包络（长拖尾）
+            gainNode.gain.setValueAtTime(0, now);
+            gainNode.gain.linearRampToValueAtTime(0.35, now + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0.3, now + 0.15);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.5);
+
+            console.log('🐑 Baa~');
+        } catch (error) {
+            console.error('播放失败:', error);
+        }
+    }
+
+    // 6. 猫叫声
+    playCat() {
+        try {
+            const ctx = this.initAudio();
+            const now = ctx.currentTime;
+
+            // 猫叫："喵~"，高音，快速
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            oscillator.type = 'sine'; // 正弦波，尖锐
+
+            // 频率变化：600Hz → 900Hz → 700Hz（模拟喵~）
+            oscillator.frequency.setValueAtTime(600, now);
+            oscillator.frequency.linearRampToValueAtTime(900, now + 0.08);
+            oscillator.frequency.linearRampToValueAtTime(700, now + 0.25);
+
+            // 音量包络（快速淡出）
+            gainNode.gain.setValueAtTime(0, now);
+            gainNode.gain.linearRampToValueAtTime(0.3, now + 0.02);
+            gainNode.gain.linearRampToValueAtTime(0.25, now + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.3);
+
+            // 添加颤音效果（模拟猫的抖音）
+            setTimeout(() => {
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+
+                const t = ctx.currentTime;
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(650, t);
+                osc2.frequency.linearRampToValueAtTime(720, t + 0.05);
+
+                gain2.gain.setValueAtTime(0, t);
+                gain2.gain.linearRampToValueAtTime(0.15, t + 0.01);
+                gain2.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+
+                osc2.start(t);
+                osc2.stop(t + 0.08);
+            }, 100);
+
+            console.log('🐱 Meow~');
+        } catch (error) {
+            console.error('播放失败:', error);
+        }
+    }
+
+    // 7. 狗叫声
+    playDog() {
+        try {
+            const ctx = this.initAudio();
+            const now = ctx.currentTime;
+
+            // 狗叫："汪汪"，双音，短促有力
+            const frequencies = [250, 280]; // 两声汪汪
+            const durations = [0.12, 0.12];
+
+            frequencies.forEach((freq, i) => {
+                const startTime = now + i * 0.18;
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+
+                oscillator.type = 'sawtooth'; // 锯齿波，粗糙有力
+
+                // 频率略微下降（模拟汪的尾音）
+                oscillator.frequency.setValueAtTime(freq, startTime);
+                oscillator.frequency.exponentialRampToValueAtTime(freq * 0.8, startTime + durations[i]);
+
+                // 音量包络（快速起伏）
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.4, startTime + 0.02);
+                gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + durations[i]);
+
+                oscillator.start(startTime);
+                oscillator.stop(startTime + durations[i]);
+            });
+
+            console.log('🐕 Woof woof!');
         } catch (error) {
             console.error('播放失败:', error);
         }

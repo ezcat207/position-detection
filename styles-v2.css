@@ -244,6 +244,24 @@
     box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
 }
 
+/* 语言切换按钮 */
+.lang-switch {
+    padding: 8px 16px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.lang-switch:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+
 /* 响应式 */
 @media (max-width: 768px) {
     .algorithm-rules {

@@ -14,8 +14,13 @@
 <body>
     <div class="container">
         <header>
-            <h1>姿势检测 v2.0</h1>
-            <p class="subtitle">基于真实数据分析 | 耳朵-肩膀垂直距离法 | <a href="DATA-ANALYSIS.md" target="_blank">查看数据分析</a></p>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div>
+                    <h1>姿势检测 v2.0</h1>
+                    <p class="subtitle">基于真实数据分析 | 耳朵-肩膀垂直距离法 | <a href="DATA-ANALYSIS.md" target="_blank">查看数据分析</a></p>
+                </div>
+                <a href="index-v2-en.html" class="lang-switch">🇺🇸 English</a>
+            </div>
         </header>
 
         <main>
@@ -114,6 +119,9 @@
                 <select id="soundType" class="sound-selector">
                     <option value="beep">🔊 Beep（标准）</option>
                     <option value="duck">🦆 鸭子叫</option>
+                    <option value="sheep">🐑 羊叫</option>
+                    <option value="cat">🐱 猫叫</option>
+                    <option value="dog">🐕 狗叫</option>
                     <option value="alarm">🚨 警报</option>
                     <option value="ding">🔔 叮咚</option>
                 </select>
