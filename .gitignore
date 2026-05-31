@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+._*
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
+
+# Node modules (if added later)
+node_modules/

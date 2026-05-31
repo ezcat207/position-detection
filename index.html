@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>姿势检测实验 - 低头监测</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/drawing_utils.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>姿势检测实验</h1>
+            <p class="subtitle">实时监测低头姿势 | 本地运行，隐私安全</p>
+        </header>
+
+        <main>
+            <!-- 状态面板 -->
+            <div class="status-panel" id="statusPanel">
+                <div class="status-indicator" id="statusIndicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span class="status-text" id="statusText">等待摄像头授权...</span>
+                </div>
+                <div class="metrics" id="metrics">
+                    <div class="metric">
+                        <span class="metric-label">头部前倾</span>
+                        <span class="metric-value" id="neckAngle">--</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">持续时间</span>
+                        <span class="metric-value" id="duration">0s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频区域 -->
+            <div class="video-container">
+                <video id="videoElement" autoplay playsinline></video>
+                <canvas id="canvasElement"></canvas>
+
+                <!-- 警告提示 -->
+                <div class="warning-overlay" id="warningOverlay">
+                    <div class="warning-content">
+                        <div class="warning-icon">⚠️</div>
+                        <p class="warning-text">检测到低头姿势</p>
+                        <p class="warning-detail">请抬起头部，保持颈部自然</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="controls">
+                <button id="startBtn" class="btn btn-primary">开始检测</button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>停止检测</button>
+                <button id="calibrateBtn" class="btn btn-tertiary" disabled>校准正常姿势</button>
+            </div>
+
+            <!-- 说明信息 -->
+            <div class="info-panel">
+                <h3>使用说明</h3>
+                <ol>
+                    <li>点击"开始检测"并授予摄像头权限</li>
+                    <li>保持正常坐姿，可选择"校准正常姿势"建立个人基线</li>
+                    <li>系统将实时检测头部前倾角度</li>
+                    <li>当低头超过 3 秒时，将显示警告提醒</li>
+                </ol>
+                <div class="detection-criteria">
+                    <h4>检测标准</h4>
+                    <ul>
+                        <li><strong>轻微低头</strong>：头部前倾角度 15-25°</li>
+                        <li><strong>明显低头</strong>：头部前倾角度 > 25°</li>
+                        <li><strong>持续判定</strong>：异常姿势持续 > 3 秒触发警告</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>实验版本 v0.1 | 本地运行，视频不上传 | <a href="spec.md" target="_blank">查看PRD</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

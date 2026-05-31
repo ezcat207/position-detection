@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>姿势检测实验 - 多方案对比</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles-experiment.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/drawing_utils.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 姿势检测实验 - 多方案对比</h1>
+            <p class="subtitle">同时运行4种检测算法 | 找出最准确的方案 | <a href="EXPERIMENT.md" target="_blank">查看实验文档</a></p>
+        </header>
+
+        <main>
+            <!-- 状态面板 -->
+            <div class="status-panel" id="statusPanel">
+                <div class="status-indicator" id="statusIndicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span class="status-text" id="statusText">等待摄像头授权...</span>
+                </div>
+            </div>
+
+            <!-- 视频区域 -->
+            <div class="video-container">
+                <video id="videoElement" autoplay playsinline></video>
+                <canvas id="canvasElement"></canvas>
+
+                <!-- 警告提示 -->
+                <div class="warning-overlay" id="warningOverlay">
+                    <div class="warning-content">
+                        <div class="warning-icon">⚠️</div>
+                        <p class="warning-text">检测到低头姿势</p>
+                        <p class="warning-detail">至少一个方案检测到严重低头</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="controls">
+                <button id="startBtn" class="btn btn-primary">开始检测</button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>停止检测</button>
+                <button id="calibrateBtn" class="btn btn-tertiary" disabled>校准正常姿势</button>
+            </div>
+
+            <!-- 实验结果表格 - 由 JS 动态生成 -->
+            <div id="experimentResults"></div>
+
+            <!-- 实验说明 -->
+            <div class="info-panel experiment-guide">
+                <h3>🔬 实验指南</h3>
+
+                <div class="experiment-section">
+                    <h4>四种检测方案</h4>
+                    <div class="methods-grid">
+                        <div class="method-card">
+                            <div class="method-title">方案1: 水平距离法</div>
+                            <div class="method-desc">测量鼻子偏离肩膀垂直线的距离</div>
+                            <div class="method-pros">✅ 简单直观</div>
+                            <div class="method-cons">❌ 受摄像头角度影响大</div>
+                        </div>
+                        <div class="method-card">
+                            <div class="method-title">方案2: 耳肩角度法 ⭐</div>
+                            <div class="method-desc">测量耳朵相对肩膀的前倾角度</div>
+                            <div class="method-pros">✅ 符合人体工程学</div>
+                            <div class="method-cons">❌ 需要耳朵可见</div>
+                        </div>
+                        <div class="method-card">
+                            <div class="method-title">方案3: 垂直位移法</div>
+                            <div class="method-desc">测量鼻子相对基线的下沉量</div>
+                            <div class="method-pros">✅ 个性化适配</div>
+                            <div class="method-cons">❌ 必须校准</div>
+                        </div>
+                        <div class="method-card">
+                            <div class="method-title">方案4: 头颈角度法 ⭐⭐</div>
+                            <div class="method-desc">测量鼻子相对耳朵的前倾角度</div>
+                            <div class="method-pros">✅ 医学级精度</div>
+                            <div class="method-cons">❌ 计算复杂</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="experiment-section">
+                    <h4>实验步骤</h4>
+                    <ol class="experiment-steps">
+                        <li>
+                            <strong>阶段1 - 无校准测试</strong>
+                            <p>保持正常坐姿 → 轻微低头 → 明显低头 → 后仰</p>
+                            <p>观察哪些方案不依赖校准也能工作</p>
+                        </li>
+                        <li>
+                            <strong>阶段2 - 校准后测试</strong>
+                            <p>点击"校准正常姿势" → 重复阶段1动作</p>
+                            <p>对比校准前后的差异</p>
+                        </li>
+                        <li>
+                            <strong>阶段3 - 场景测试</strong>
+                            <p>测试不同光照、摄像头角度、遮挡情况</p>
+                            <p>找出最稳定的方案</p>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="experiment-section">
+                    <h4>如何读表格</h4>
+                    <ul>
+                        <li><strong>原始值</strong>：当前检测到的角度/位移（未校准）</li>
+                        <li><strong>校准后</strong>：相对个人基线的偏差值（校准后才有意义）</li>
+                        <li><strong>状态</strong>：✅正常（&lt;15°）| ⚠️轻微（15-25°）| ❌严重（&gt;25°）</li>
+                        <li><strong>详细信息</strong>：关键点距离等调试数据</li>
+                    </ul>
+                </div>
+
+                <div class="experiment-tips">
+                    <h4>💡 实验技巧</h4>
+                    <ul>
+                        <li>保持每个姿势至少 <strong>10秒</strong>，观察数值是否稳定</li>
+                        <li>如果某个方案一直显示 N/A，说明关键点不可见（如耳朵被遮挡）</li>
+                        <li>截图保存每个测试姿势的数据，用于填写实验报告</li>
+                        <li>方案3（垂直位移法）在未校准时会显示原始Y坐标差值，校准后才有意义</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>实验版本 v1.0 | <a href="EXPERIMENT.md" target="_blank">查看完整实验文档</a> | <a href="index.html">返回基础版</a></p>
+        </footer>
+    </div>
+
+    <script src="app-experiment.js"></script>
+</body>
+</html>
