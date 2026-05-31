@@ -23,3 +23,4 @@ build/
 
 # Node modules (if added later)
 node_modules/
+.vercel
